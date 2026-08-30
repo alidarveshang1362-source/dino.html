@@ -1,4 +1,252 @@
-return !(
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازی دایناسور 🦖</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: white;
+    font-family: Arial, Tahoma, sans-serif;
+    text-align: center;
+    overflow: hidden;
+}
+
+h1 {
+    margin: 15px;
+    color: #222;
+}
+
+#score {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+#game {
+    position: relative;
+    width: 95%;
+    max-width: 900px;
+    height: 350px;
+    margin: auto;
+    overflow: hidden;
+    border-bottom: 5px solid #222;
+    background: white;
+}
+
+#dino {
+    position: absolute;
+    left: 80px;
+    bottom: 5px;
+    width: 50px;
+    height: 60px;
+    background: brown;
+    border-radius: 15px 15px 5px 5px;
+}
+
+/* صورت سبز */
+#dino::before {
+    content: "";
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    background: green;
+    border-radius: 50%;
+    right: -18px;
+    top: -15px;
+}
+
+/* چشم */
+#dino::after {
+    content: "";
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: black;
+    border-radius: 50%;
+    right: -5px;
+    top: -5px;
+}
+
+.cactus {
+    position: absolute;
+    right: -40px;
+    bottom: 5px;
+    width: 30px;
+    height: 65px;
+    background: #1683d8;
+    border-radius: 12px 12px 4px 4px;
+}
+
+.cactus::before,
+.cactus::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 35px;
+    background: #1683d8;
+    border-radius: 10px;
+}
+
+.cactus::before {
+    left: -13px;
+    top: 20px;
+}
+
+.cactus::after {
+    right: -13px;
+    top: 30px;
+}
+
+.bird {
+    position: absolute;
+    right: -60px;
+    width: 55px;
+    height: 25px;
+    background: #1683d8;
+    border-radius: 50%;
+}
+
+.bird::before {
+    content: "";
+    position: absolute;
+    width: 35px;
+    height: 15px;
+    background: #1683d8;
+    left: -10px;
+    top: 10px;
+    transform: rotate(-25deg);
+}
+
+#gameOver {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 0, 0, 0.12);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+#gameOver h2 {
+    font-size: 55px;
+    color: #d00000;
+    margin: 0 0 20px;
+    text-shadow: 2px 2px white;
+}
+
+#restart {
+    padding: 14px 25px;
+    border: 2px solid #d00000;
+    border-radius: 12px;
+    background: white;
+    color: #d00000;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+#restart:hover {
+    background: #d00000;
+    color: white;
+}
+
+.jump {
+    animation: jump 0.55s;
+}
+
+@keyframes jump {
+    0% { bottom: 5px; }
+    50% { bottom: 170px; }
+    100% { bottom: 5px; }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🦖 بازی دایناسور</h1>
+
+<div id="score">امتیاز: 0</div>
+
+<div id="game">
+
+    <div id="dino"></div>
+
+    <div id="gameOver">
+        <h2>GAME OVER</h2>
+        <button id="restart">🔄 دوباره بازی کن</button>
+    </div>
+
+</div>
+
+<script>
+
+const game = document.getElementById("game");
+const dino = document.getElementById("dino");
+const scoreText = document.getElementById("score");
+const gameOverScreen = document.getElementById("gameOver");
+const restartButton = document.getElementById("restart");
+
+let playing = true;
+let score = 0;
+let speed = 7;
+let obstacles = [];
+
+/* پرش */
+function jump() {
+
+    if (!playing) return;
+
+    if (dino.classList.contains("jump")) return;
+
+    dino.classList.add("jump");
+
+    setTimeout(() => {
+        dino.classList.remove("jump");
+    }, 550);
+}
+
+/* ساخت مانع */
+function createObstacle() {
+
+    if (!playing) return;
+
+    const obstacle = document.createElement("div");
+
+    const isBird = Math.random() < 0.35;
+
+    if (isBird) {
+
+        obstacle.className = "bird";
+
+        obstacle.style.bottom =
+            Math.random() > 0.5 ? "120px" : "180px";
+
+    } else {
+
+        obstacle.className = "cactus";
+    }
+
+    game.appendChild(obstacle);
+
+    obstacles.push({
+        element: obstacle,
+        x: game.clientWidth + 50
+    });
+}
+
+/* برخورد */
+function collision(a, b) {
+
+    const r1 = a.getBoundingClientRect();
+    const r2 = b.getBoundingClientRect();
+
+    return !(
         r1.right < r2.left ||
         r1.left > r2.right ||
         r1.bottom < r2.top ||
