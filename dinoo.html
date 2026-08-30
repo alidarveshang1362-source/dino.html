@@ -1,0 +1,110 @@
+return !(
+        r1.right < r2.left ||
+        r1.left > r2.right ||
+        r1.bottom < r2.top ||
+        r1.top > r2.bottom
+    );
+}
+
+/* پایان بازی */
+function gameOver() {
+
+    playing = false;
+
+    gameOverScreen.style.display = "flex";
+
+}
+
+/* حرکت موانع */
+function gameLoop() {
+
+    if (!playing) return;
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+
+        const obstacle = obstacles[i];
+
+        obstacle.x -= speed;
+
+        obstacle.element.style.right =
+            (game.clientWidth - obstacle.x) + "px";
+
+        if (collision(dino, obstacle.element)) {
+
+            gameOver();
+            return;
+        }
+
+        if (obstacle.x < -100) {
+
+            obstacle.element.remove();
+
+            obstacles.splice(i, 1);
+
+            score++;
+
+            scoreText.textContent =
+                "امتیاز: " + score;
+
+            if (score % 10 === 0) {
+                speed += 0.5;
+            }
+        }
+    }
+
+    requestAnimationFrame(gameLoop);
+}
+
+/* ساخت موانع */
+let obstacleTimer = setInterval(() => {
+
+    if (playing) {
+        createObstacle();
+    }
+
+}, 1600);
+
+/* کنترل کیبورد */
+document.addEventListener("keydown", event => {
+
+    if (
+        event.code === "Space" ||
+        event.code === "ArrowUp"
+    ) {
+        event.preventDefault();
+        jump();
+    }
+
+});
+
+/* کنترل موبایل */
+game.addEventListener("touchstart", () => {
+    jump();
+});
+
+/* شروع دوباره */
+restartButton.addEventListener("click", () => {
+
+    obstacles.forEach(o => o.element.remove());
+
+    obstacles = [];
+
+    score = 0;
+    speed = 7;
+    playing = true;
+
+    scoreText.textContent = "امتیاز: 0";
+
+    gameOverScreen.style.display = "none";
+
+    gameLoop();
+
+});
+
+/* شروع بازی */
+gameLoop();
+
+</script>
+
+</body>
+</html>
